@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220"
+  viewBox="0 0 320 220" role="img" aria-labelledby="title desc">
+  <title id="title">People with a recorded visit in the common cohort</title>
+  <desc id="desc">30 days: 3 of 7. 90 days: 4 of 7. 180 days: 4 of 7</desc>
+  <rect width="320" height="220" rx="14" fill="#f0f6f3"/>
+  <g font-family="system-ui, sans-serif" fill="#132e2b">
+    <text x="16" y="31" font-size="18">30 days</text>
+    <text x="304" y="31" font-size="18" font-weight="700" text-anchor="end">3 of 7</text>
+    <rect x="16" y="41" width="288" height="12" rx="4" fill="#d5e4dd"/>
+    <rect x="16" y="41" width="123.43" height="12" rx="4" fill="#225d4d"/>
+    <text x="16" y="100" font-size="18">90 days</text>
+    <text x="304" y="100" font-size="18" font-weight="700" text-anchor="end">4 of 7</text>
+    <rect x="16" y="110" width="288" height="12" rx="4" fill="#d5e4dd"/>
+    <rect x="16" y="110" width="164.57" height="12" rx="4" fill="#225d4d"/>
+    <text x="16" y="169" font-size="18">180 days</text>
+    <text x="304" y="169" font-size="18" font-weight="700" text-anchor="end">4 of 7</text>
+    <rect x="16" y="179" width="288" height="12" rx="4" fill="#d5e4dd"/>
+    <rect x="16" y="179" width="164.57" height="12" rx="4" fill="#225d4d"/>
+  </g>
+</svg>

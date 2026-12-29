@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A donor-disjoint benchmark of human brain cell-label transfer across two SEA-AD regions.">
+  <title>Cell labels across the human cortex</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <!--
+    Placeholder contract (Python str.replace). Tokens use double braces.
+    Required: TITLE_SUBTEXT (hero HTML, one or more p),
+    METRIC_CARDS (article.metric-card with p.metric-label, p.metric-value,
+    optional p.metric-note), RESULTS_ROWS (tr for results tbody),
+    FIGURES (figure with local img under figures/), CLASS_ROWS (tr),
+    ERRORS, METHOD_TEXT, LIMITATIONS (HTML blocks), SOURCE_LINKS (li items).
+    Additional: PAGE_TITLE and META_DESCRIPTION (plain text),
+    DONOR_ROWS (tr for donor tbody). Escape values before insertion.
+    Replace every token. No JavaScript.
+  -->
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <p class="kicker">Allen human brain snRNA-seq</p>
+      <nav aria-label="Page sections">
+        <ul class="nav-list">
+          <li><a href="#protocol">Protocol</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#classes">Classes</a></li>
+          <li><a href="#donors">Donors</a></li>
+          <li><a href="#method">Method</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="kicker">Cross-region cell-label transfer</p>
+        <h1 id="page-title">Cell labels across the human cortex</h1>
+        <div class="lead"><p>I tested whether RNA from the dorsolateral prefrontal cortex (DLPFC) and the middle temporal gyrus (MTG) could teach a model to identify cell subclasses in the other region. Every scored nucleus came from a donor held out of that fit.</p><p>Logistic regression matched published atlas labels with <strong>98.7% for DLPFC → MTG and 96.2% for MTG → DLPFC</strong> in macro F1.</p><p>I selected 8 donors, 6 flagged as severely affected by SEA-AD, using the smallest paired files. I used the published labels to keep up to 40 nuclei per subclass in each donor and region. These scores describe that label-conditioned sample.</p></div>
+      </div>
+      <aside class="hero-aside" aria-label="Evaluation constraints">
+        <p class="aside-kicker">Holdout rule</p>
+        <p>Whole donors stay together. A donor used to train on the source region is never scored on the target region in the same fold.</p>
+        <hr>
+        <p class="aside-kicker">Directions</p>
+        <p>Labels move both ways between the two sampled regions, using the same donor folds.</p>
+      </aside>
+    </section>
+
+    <section id="metrics" class="wrap section" aria-labelledby="metrics-title">
+      <div class="section-head">
+        <h2 id="metrics-title">Study snapshot</h2>
+      </div>
+      <div class="metric-grid">
+        <article class="metric-card"><p class="metric-label">Nuclei</p><p class="metric-value">12,173</p><p class="metric-note">Across both sampled regions</p></article><article class="metric-card"><p class="metric-label">Donors</p><p class="metric-value">8</p><p class="metric-note">5 held-out folds</p></article><article class="metric-card"><p class="metric-label">Atlas subclasses</p><p class="metric-value">24</p><p class="metric-note">Across the two regions</p></article>
+      </div>
+    </section>
+
+    <section id="results" class="wrap section" aria-labelledby="results-title">
+      <div class="section-head">
+        <h2 id="results-title">Transfer scores by direction and method</h2>
+        <p class="section-note">Accuracy is the percentage of nuclei classified correctly. Macro F1 gives each observed subclass equal weight by averaging its F1 score, which combines precision and recall.</p>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="results-caption">
+        <table id="results-table">
+          <caption id="results-caption">Aggregate label-transfer metrics with whole donors held out</caption>
+          <thead>
+            <tr>
+              <th scope="col">Method and direction</th>
+              <th scope="col">Nuclei</th>
+              <th scope="col">Accuracy</th>
+              <th scope="col">Macro F1</th>
+              <th scope="col">Balanced accuracy</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Nearest centroid <span class="row-context">DLPFC → MTG</span></th><td>5,442</td><td>97.3%</td><td>95.1%</td><td>97.8%</td></tr>
+<tr><th scope="row">Logistic regression <span class="row-context">DLPFC → MTG</span></th><td>5,442</td><td>98.6%</td><td>98.7%</td><td>98.6%</td></tr>
+<tr><th scope="row">MapMyCells + label crosswalk <span class="row-context">DLPFC → MTG</span></th><td>5,442</td><td>95.1%</td><td>94.2%</td><td>94.9%</td></tr>
+<tr><th scope="row">Nearest centroid <span class="row-context">MTG → DLPFC</span></th><td>6,731</td><td>95.7%</td><td>94.2%</td><td>95.9%</td></tr>
+<tr><th scope="row">Logistic regression <span class="row-context">MTG → DLPFC</span></th><td>6,731</td><td>97.4%</td><td>96.2%</td><td>95.4%</td></tr>
+<tr><th scope="row">MapMyCells + label crosswalk <span class="row-context">MTG → DLPFC</span></th><td>6,731</td><td>93.3%</td><td>87.2%</td><td>87.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="figures" class="wrap section" aria-labelledby="figures-title">
+      <div class="section-head">
+        <h2 id="figures-title">Variation across donors and subclasses</h2>
+      </div>
+      <div class="figure-grid">
+        <figure class="donor-figure"><img src="figures/donor-spread.png" width="1207" height="867" loading="lazy" alt="Donor macro F1 by transfer direction and method. The donor table gives the underlying scores."><figcaption>Each dot represents a donor. Diamonds show donor medians.<p class="figure-links"><a href="figures/donor-spread.png">Full-size donor plot</a> · <a href="#donors">Donor results table</a></p></figcaption></figure><figure><img src="figures/class-recall-1.png" loading="lazy" alt="DLPFC → MTG recall by subclass and method. Exact values appear in the class table."><figcaption>Missing marks indicate zero target support for that subclass.<p class="figure-links"><a href="figures/class-recall-1.png">Full-size recall plot for DLPFC → MTG</a> · <a href="#classes">Subclass results table</a></p></figcaption></figure><figure><img src="figures/class-recall-2.png" loading="lazy" alt="MTG → DLPFC recall by subclass and method. Exact values appear in the class table."><figcaption>Missing marks indicate zero target support for that subclass.<p class="figure-links"><a href="figures/class-recall-2.png">Full-size recall plot for MTG → DLPFC</a> · <a href="#classes">Subclass results table</a></p></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="classes" class="wrap section" aria-labelledby="classes-title">
+      <div class="section-head">
+        <h2 id="classes-title">Per-class support and recall</h2>
+        <p class="section-note">Rare labels can move the macro scores even when overall accuracy looks stable.</p>
+      </div>
+      <details class="table-details">
+        <summary>Expand class-level results</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="class-caption">
+          <table id="class-table">
+            <caption id="class-caption">Class support, recall, and precision on held-out target nuclei</caption>
+            <thead>
+              <tr>
+                <th scope="col">Subclass, method and direction</th>
+                <th scope="col">Support</th>
+                <th scope="col">Recall</th>
+                <th scope="col">Precision</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Astrocyte <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Chandelier <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>125</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Endothelial <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>175</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Immune <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">L2/3 IT <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>320</td><td>95.9%</td><td>100.0%</td></tr>
+<tr><th scope="row">L4 IT <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>320</td><td>94.7%</td><td>82.6%</td></tr>
+<tr><th scope="row">L5 ET <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>18</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">L5 IT <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>292</td><td>80.1%</td><td>91.8%</td></tr>
+<tr><th scope="row">L5/6 NP <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>193</td><td>100.0%</td><td>99.5%</td></tr>
+<tr><th scope="row">L6 CT <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>144</td><td>98.6%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6 IT <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>244</td><td>99.2%</td><td>97.6%</td></tr>
+<tr><th scope="row">L6 IT Car3 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>247</td><td>99.6%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6b <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>191</td><td>100.0%</td><td>99.5%</td></tr>
+<tr><th scope="row">Lamp5 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>281</td><td>95.4%</td><td>96.4%</td></tr>
+<tr><th scope="row">Lamp5 Lhx6 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>205</td><td>95.1%</td><td>100.0%</td></tr>
+<tr><th scope="row">OPC <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>320</td><td>99.7%</td><td>100.0%</td></tr>
+<tr><th scope="row">Oligodendrocyte <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>268</td><td>100.0%</td><td>99.6%</td></tr>
+<tr><th scope="row">Pax6 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>184</td><td>100.0%</td><td>96.8%</td></tr>
+<tr><th scope="row">Pvalb <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>267</td><td>96.6%</td><td>99.2%</td></tr>
+<tr><th scope="row">Sncg <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>178</td><td>97.2%</td><td>90.6%</td></tr>
+<tr><th scope="row">Sst <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>264</td><td>97.3%</td><td>99.2%</td></tr>
+<tr><th scope="row">Sst Chodl <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>3</td><td>100.0%</td><td>20.0%</td></tr>
+<tr><th scope="row">VLMC &amp; Perivascular <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>273</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Vip <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>290</td><td>97.6%</td><td>99.6%</td></tr>
+<tr><th scope="row">Astrocyte <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Chandelier <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>125</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Endothelial <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>175</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Immune <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">L2/3 IT <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>320</td><td>96.9%</td><td>99.7%</td></tr>
+<tr><th scope="row">L4 IT <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>320</td><td>97.8%</td><td>91.0%</td></tr>
+<tr><th scope="row">L5 ET <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>18</td><td>94.4%</td><td>100.0%</td></tr>
+<tr><th scope="row">L5 IT <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>292</td><td>91.1%</td><td>96.7%</td></tr>
+<tr><th scope="row">L5/6 NP <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>193</td><td>100.0%</td><td>99.5%</td></tr>
+<tr><th scope="row">L6 CT <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>144</td><td>95.1%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6 IT <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>244</td><td>98.8%</td><td>97.6%</td></tr>
+<tr><th scope="row">L6 IT Car3 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>247</td><td>100.0%</td><td>99.6%</td></tr>
+<tr><th scope="row">L6b <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>191</td><td>100.0%</td><td>97.4%</td></tr>
+<tr><th scope="row">Lamp5 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>281</td><td>98.2%</td><td>100.0%</td></tr>
+<tr><th scope="row">Lamp5 Lhx6 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>205</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">OPC <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Oligodendrocyte <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>268</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Pax6 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>184</td><td>99.5%</td><td>97.9%</td></tr>
+<tr><th scope="row">Pvalb <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>267</td><td>98.1%</td><td>98.5%</td></tr>
+<tr><th scope="row">Sncg <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>178</td><td>98.9%</td><td>96.2%</td></tr>
+<tr><th scope="row">Sst <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>264</td><td>98.5%</td><td>98.1%</td></tr>
+<tr><th scope="row">Sst Chodl <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>3</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">VLMC &amp; Perivascular <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>273</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Vip <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>290</td><td>99.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Astrocyte <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Chandelier <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>125</td><td>100.0%</td><td>89.3%</td></tr>
+<tr><th scope="row">Endothelial <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>175</td><td>100.0%</td><td>98.9%</td></tr>
+<tr><th scope="row">Immune <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>320</td><td>98.1%</td><td>100.0%</td></tr>
+<tr><th scope="row">L2/3 IT <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>320</td><td>99.4%</td><td>98.5%</td></tr>
+<tr><th scope="row">L4 IT <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>320</td><td>99.7%</td><td>94.7%</td></tr>
+<tr><th scope="row">L5 ET <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>18</td><td>100.0%</td><td>75.0%</td></tr>
+<tr><th scope="row">L5 IT <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>292</td><td>93.5%</td><td>85.8%</td></tr>
+<tr><th scope="row">L5/6 NP <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>193</td><td>100.0%</td><td>99.5%</td></tr>
+<tr><th scope="row">L6 CT <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>144</td><td>70.8%</td><td>81.6%</td></tr>
+<tr><th scope="row">L6 IT <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>244</td><td>96.7%</td><td>76.4%</td></tr>
+<tr><th scope="row">L6 IT Car3 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>247</td><td>53.4%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6b <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>191</td><td>88.0%</td><td>80.4%</td></tr>
+<tr><th scope="row">Lamp5 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>281</td><td>100.0%</td><td>98.3%</td></tr>
+<tr><th scope="row">Lamp5 Lhx6 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>205</td><td>92.7%</td><td>100.0%</td></tr>
+<tr><th scope="row">OPC <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>320</td><td>98.8%</td><td>100.0%</td></tr>
+<tr><th scope="row">Oligodendrocyte <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>268</td><td>100.0%</td><td>98.5%</td></tr>
+<tr><th scope="row">Pax6 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>184</td><td>99.5%</td><td>100.0%</td></tr>
+<tr><th scope="row">Pvalb <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>267</td><td>96.3%</td><td>94.5%</td></tr>
+<tr><th scope="row">Sncg <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>178</td><td>95.5%</td><td>99.4%</td></tr>
+<tr><th scope="row">Sst <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>264</td><td>95.8%</td><td>96.2%</td></tr>
+<tr><th scope="row">Sst Chodl <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>3</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">VLMC &amp; Perivascular <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>273</td><td>99.3%</td><td>100.0%</td></tr>
+<tr><th scope="row">Vip <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>290</td><td>100.0%</td><td>99.0%</td></tr>
+<tr><th scope="row">Astrocyte <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Chandelier <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>302</td><td>100.0%</td><td>99.0%</td></tr>
+<tr><th scope="row">Endothelial <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>290</td><td>99.3%</td><td>99.0%</td></tr>
+<tr><th scope="row">Immune <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">L2/3 IT <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>81.9%</td><td>99.2%</td></tr>
+<tr><th scope="row">L4 IT <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>81.2%</td><td>82.0%</td></tr>
+<tr><th scope="row">L5 ET <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>73</td><td>100.0%</td><td>64.0%</td></tr>
+<tr><th scope="row">L5 IT <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>84.1%</td><td>79.6%</td></tr>
+<tr><th scope="row">L5/6 NP <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>99.1%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6 CT <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>223</td><td>95.1%</td><td>97.7%</td></tr>
+<tr><th scope="row">L6 IT <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>97.2%</td><td>94.2%</td></tr>
+<tr><th scope="row">L6 IT Car3 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>254</td><td>99.6%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6b <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>99.4%</td><td>99.1%</td></tr>
+<tr><th scope="row">Lamp5 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>94.7%</td><td>97.4%</td></tr>
+<tr><th scope="row">Lamp5 Lhx6 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>266</td><td>97.4%</td><td>100.0%</td></tr>
+<tr><th scope="row">OPC <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>99.7%</td><td>100.0%</td></tr>
+<tr><th scope="row">Oligodendrocyte <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>312</td><td>100.0%</td><td>99.7%</td></tr>
+<tr><th scope="row">Pax6 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>287</td><td>92.3%</td><td>98.5%</td></tr>
+<tr><th scope="row">Pvalb <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>97.2%</td><td>98.7%</td></tr>
+<tr><th scope="row">Sncg <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>268</td><td>95.9%</td><td>93.5%</td></tr>
+<tr><th scope="row">Sst <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>95.3%</td><td>97.8%</td></tr>
+<tr><th scope="row">Sst Chodl <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>22</td><td>95.5%</td><td>51.2%</td></tr>
+<tr><th scope="row">VLMC &amp; Perivascular <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>274</td><td>98.9%</td><td>100.0%</td></tr>
+<tr><th scope="row">Vip <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>320</td><td>98.4%</td><td>92.9%</td></tr>
+<tr><th scope="row">Astrocyte <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Chandelier <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>302</td><td>100.0%</td><td>99.7%</td></tr>
+<tr><th scope="row">Endothelial <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>290</td><td>99.3%</td><td>98.6%</td></tr>
+<tr><th scope="row">Immune <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">L2/3 IT <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>95.9%</td><td>98.1%</td></tr>
+<tr><th scope="row">L4 IT <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>79.7%</td><td>92.1%</td></tr>
+<tr><th scope="row">L5 ET <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>73</td><td>91.8%</td><td>98.5%</td></tr>
+<tr><th scope="row">L5 IT <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>95.0%</td><td>81.5%</td></tr>
+<tr><th scope="row">L5/6 NP <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>99.7%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6 CT <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>223</td><td>99.6%</td><td>97.4%</td></tr>
+<tr><th scope="row">L6 IT <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>98.8%</td><td>97.2%</td></tr>
+<tr><th scope="row">L6 IT Car3 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>254</td><td>99.6%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6b <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>99.7%</td><td>99.7%</td></tr>
+<tr><th scope="row">Lamp5 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>99.1%</td><td>94.9%</td></tr>
+<tr><th scope="row">Lamp5 Lhx6 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>266</td><td>99.2%</td><td>100.0%</td></tr>
+<tr><th scope="row">OPC <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Oligodendrocyte <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>312</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Pax6 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>287</td><td>96.2%</td><td>98.9%</td></tr>
+<tr><th scope="row">Pvalb <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>97.2%</td><td>99.0%</td></tr>
+<tr><th scope="row">Sncg <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>268</td><td>92.2%</td><td>99.2%</td></tr>
+<tr><th scope="row">Sst <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>99.4%</td><td>94.1%</td></tr>
+<tr><th scope="row">Sst Chodl <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>22</td><td>50.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">VLMC &amp; Perivascular <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>274</td><td>98.5%</td><td>100.0%</td></tr>
+<tr><th scope="row">Vip <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>320</td><td>99.1%</td><td>96.4%</td></tr>
+<tr><th scope="row">Astrocyte <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>100.0%</td><td>85.1%</td></tr>
+<tr><th scope="row">Chandelier <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>302</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Endothelial <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>290</td><td>94.1%</td><td>99.6%</td></tr>
+<tr><th scope="row">Immune <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>99.4%</td><td>88.3%</td></tr>
+<tr><th scope="row">L2/3 IT <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>100.0%</td><td>97.0%</td></tr>
+<tr><th scope="row">L4 IT <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>91.2%</td><td>91.8%</td></tr>
+<tr><th scope="row">L5 ET <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>73</td><td>32.9%</td><td>44.4%</td></tr>
+<tr><th scope="row">L5 IT <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>90.0%</td><td>92.0%</td></tr>
+<tr><th scope="row">L5/6 NP <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>96.9%</td><td>99.7%</td></tr>
+<tr><th scope="row">L6 CT <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>223</td><td>40.8%</td><td>98.9%</td></tr>
+<tr><th scope="row">L6 IT <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>95.6%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6 IT Car3 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>254</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">L6b <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>99.4%</td><td>70.4%</td></tr>
+<tr><th scope="row">Lamp5 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>100.0%</td><td>92.5%</td></tr>
+<tr><th scope="row">Lamp5 Lhx6 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>266</td><td>98.9%</td><td>100.0%</td></tr>
+<tr><th scope="row">OPC <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>98.8%</td><td>100.0%</td></tr>
+<tr><th scope="row">Oligodendrocyte <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>312</td><td>100.0%</td><td>98.4%</td></tr>
+<tr><th scope="row">Pax6 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>287</td><td>92.7%</td><td>99.6%</td></tr>
+<tr><th scope="row">Pvalb <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>94.1%</td><td>82.0%</td></tr>
+<tr><th scope="row">Sncg <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>268</td><td>87.3%</td><td>99.6%</td></tr>
+<tr><th scope="row">Sst <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>80.0%</td><td>97.7%</td></tr>
+<tr><th scope="row">Sst Chodl <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>22</td><td>0.0%</td><td>—</td></tr>
+<tr><th scope="row">VLMC &amp; Perivascular <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>274</td><td>99.6%</td><td>96.8%</td></tr>
+<tr><th scope="row">Vip <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>320</td><td>100.0%</td><td>95.8%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="errors" class="wrap section" aria-labelledby="errors-title">
+      <div class="section-head">
+        <h2 id="errors-title">Where labels were confused</h2>
+      </div>
+      <div class="prose">
+        <p>In the held-out DLPFC sample, the atlas labeled 320 nuclei as L4 IT. Logistic regression assigned 61 of them to L5 IT.</p><p>The three largest off-diagonal counts for each comparison are shown as published → predicted.</p><ul><li><strong>DLPFC → MTG · Nearest centroid</strong><br>L5 IT → L4 IT (54), L4 IT → L5 IT (17), Lamp5 → Sncg (12)</li>
+<li><strong>DLPFC → MTG · Logistic regression</strong><br>L5 IT → L4 IT (23), L2/3 IT → L4 IT (8), L4 IT → L5 IT (7)</li>
+<li><strong>DLPFC → MTG · MapMyCells + label crosswalk</strong><br>L6 IT Car3 → L6 IT (72), L6 IT Car3 → L5 IT (43), L6 CT → L6b (41)</li>
+<li><strong>MTG → DLPFC · Nearest centroid</strong><br>L4 IT → L5 IT (59), L5 IT → L4 IT (41), L2/3 IT → L5 ET (23)</li>
+<li><strong>MTG → DLPFC · Logistic regression</strong><br>L4 IT → L5 IT (61), L5 IT → L4 IT (11), Sncg → Lamp5 (11)</li>
+<li><strong>MTG → DLPFC · MapMyCells + label crosswalk</strong><br>L6 CT → L6b (132), Sst → Pvalb (61), L5 ET → Immune (27)</li></ul>
+      </div>
+    </section>
+
+    <section id="donors" class="wrap section" aria-labelledby="donors-title">
+      <div class="section-head">
+        <h2 id="donors-title">Donor-level variability</h2>
+        <p class="section-note">A pooled score can hide donors whose nuclei transfer poorly.</p>
+      </div>
+      <details class="table-details">
+        <summary>Expand donor-level results</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="donor-caption">
+          <table id="donor-table">
+            <caption id="donor-caption">Held-out donor accuracy and macro metrics on target-region nuclei</caption>
+            <thead>
+              <tr>
+                <th scope="col">Donor, method and direction</th>
+                <th scope="col">Fold</th>
+                <th scope="col">Nuclei</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Macro F1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Donor 01 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>1</td><td>760</td><td>97.1%</td><td>97.5%</td></tr>
+<tr><th scope="row">Donor 02 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>2</td><td>825</td><td>96.4%</td><td>94.2%</td></tr>
+<tr><th scope="row">Donor 03 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>3</td><td>805</td><td>98.3%</td><td>98.4%</td></tr>
+<tr><th scope="row">Donor 04 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>4</td><td>500</td><td>98.4%</td><td>98.0%</td></tr>
+<tr><th scope="row">Donor 05 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>5</td><td>296</td><td>97.6%</td><td>95.7%</td></tr>
+<tr><th scope="row">Donor 06 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>1</td><td>592</td><td>97.0%</td><td>97.0%</td></tr>
+<tr><th scope="row">Donor 07 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>2</td><td>846</td><td>97.8%</td><td>95.2%</td></tr>
+<tr><th scope="row">Donor 08 <span class="row-context">Nearest centroid · DLPFC → MTG</span></th><td>3</td><td>818</td><td>96.7%</td><td>95.2%</td></tr>
+<tr><th scope="row">Donor 01 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>1</td><td>760</td><td>98.7%</td><td>98.6%</td></tr>
+<tr><th scope="row">Donor 02 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>2</td><td>825</td><td>98.7%</td><td>98.8%</td></tr>
+<tr><th scope="row">Donor 03 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>3</td><td>805</td><td>99.5%</td><td>99.5%</td></tr>
+<tr><th scope="row">Donor 04 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>4</td><td>500</td><td>98.8%</td><td>98.3%</td></tr>
+<tr><th scope="row">Donor 05 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>5</td><td>296</td><td>99.3%</td><td>98.3%</td></tr>
+<tr><th scope="row">Donor 06 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>1</td><td>592</td><td>98.0%</td><td>98.5%</td></tr>
+<tr><th scope="row">Donor 07 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>2</td><td>846</td><td>98.6%</td><td>98.8%</td></tr>
+<tr><th scope="row">Donor 08 <span class="row-context">Logistic regression · DLPFC → MTG</span></th><td>3</td><td>818</td><td>97.9%</td><td>97.5%</td></tr>
+<tr><th scope="row">Donor 01 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>1</td><td>760</td><td>95.9%</td><td>95.6%</td></tr>
+<tr><th scope="row">Donor 02 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>2</td><td>825</td><td>93.5%</td><td>94.1%</td></tr>
+<tr><th scope="row">Donor 03 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>3</td><td>805</td><td>96.0%</td><td>96.2%</td></tr>
+<tr><th scope="row">Donor 04 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>4</td><td>500</td><td>98.4%</td><td>95.9%</td></tr>
+<tr><th scope="row">Donor 05 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>5</td><td>296</td><td>98.6%</td><td>94.2%</td></tr>
+<tr><th scope="row">Donor 06 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>1</td><td>592</td><td>93.1%</td><td>93.6%</td></tr>
+<tr><th scope="row">Donor 07 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>2</td><td>846</td><td>92.4%</td><td>92.8%</td></tr>
+<tr><th scope="row">Donor 08 <span class="row-context">MapMyCells + label crosswalk · DLPFC → MTG</span></th><td>3</td><td>818</td><td>96.0%</td><td>94.5%</td></tr>
+<tr><th scope="row">Donor 01 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>1</td><td>846</td><td>97.5%</td><td>97.8%</td></tr>
+<tr><th scope="row">Donor 02 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>2</td><td>921</td><td>95.5%</td><td>95.4%</td></tr>
+<tr><th scope="row">Donor 03 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>3</td><td>872</td><td>96.2%</td><td>94.6%</td></tr>
+<tr><th scope="row">Donor 04 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>4</td><td>851</td><td>94.7%</td><td>92.7%</td></tr>
+<tr><th scope="row">Donor 05 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>5</td><td>740</td><td>96.5%</td><td>94.8%</td></tr>
+<tr><th scope="row">Donor 06 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>1</td><td>789</td><td>95.7%</td><td>95.4%</td></tr>
+<tr><th scope="row">Donor 07 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>2</td><td>843</td><td>93.7%</td><td>94.4%</td></tr>
+<tr><th scope="row">Donor 08 <span class="row-context">Nearest centroid · MTG → DLPFC</span></th><td>3</td><td>869</td><td>96.0%</td><td>93.9%</td></tr>
+<tr><th scope="row">Donor 01 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>1</td><td>846</td><td>97.5%</td><td>97.6%</td></tr>
+<tr><th scope="row">Donor 02 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>2</td><td>921</td><td>96.5%</td><td>95.2%</td></tr>
+<tr><th scope="row">Donor 03 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>3</td><td>872</td><td>97.9%</td><td>98.1%</td></tr>
+<tr><th scope="row">Donor 04 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>4</td><td>851</td><td>97.1%</td><td>96.7%</td></tr>
+<tr><th scope="row">Donor 05 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>5</td><td>740</td><td>96.5%</td><td>95.5%</td></tr>
+<tr><th scope="row">Donor 06 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>1</td><td>789</td><td>97.3%</td><td>97.2%</td></tr>
+<tr><th scope="row">Donor 07 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>2</td><td>843</td><td>97.5%</td><td>97.6%</td></tr>
+<tr><th scope="row">Donor 08 <span class="row-context">Logistic regression · MTG → DLPFC</span></th><td>3</td><td>869</td><td>98.6%</td><td>98.5%</td></tr>
+<tr><th scope="row">Donor 01 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>1</td><td>846</td><td>94.3%</td><td>88.8%</td></tr>
+<tr><th scope="row">Donor 02 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>2</td><td>921</td><td>89.6%</td><td>84.4%</td></tr>
+<tr><th scope="row">Donor 03 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>3</td><td>872</td><td>93.1%</td><td>88.5%</td></tr>
+<tr><th scope="row">Donor 04 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>4</td><td>851</td><td>93.9%</td><td>89.2%</td></tr>
+<tr><th scope="row">Donor 05 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>5</td><td>740</td><td>94.7%</td><td>91.6%</td></tr>
+<tr><th scope="row">Donor 06 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>1</td><td>789</td><td>95.8%</td><td>94.1%</td></tr>
+<tr><th scope="row">Donor 07 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>2</td><td>843</td><td>93.8%</td><td>90.6%</td></tr>
+<tr><th scope="row">Donor 08 <span class="row-context">MapMyCells + label crosswalk · MTG → DLPFC</span></th><td>3</td><td>869</td><td>91.5%</td><td>85.4%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="protocol" class="wrap section" aria-labelledby="protocol-title">
+      <div class="section-head">
+        <h2 id="protocol-title">How a held-out donor is scored</h2>
+      </div>
+      <ol class="protocol-flow">
+        <li class="flow-step">
+          <span class="flow-index" aria-hidden="true">1</span>
+          <h3>Assign donor folds</h3>
+          <p>Each donor ID is placed in one fold for the whole study, across both regions.</p>
+        </li>
+        <li class="flow-step">
+          <span class="flow-index" aria-hidden="true">2</span>
+          <h3>Train on source nuclei</h3>
+          <p>Fit only on source-region cells whose donors sit outside the held-out fold. Feature selection stays inside that training set.</p>
+        </li>
+        <li class="flow-step">
+          <span class="flow-index" aria-hidden="true">3</span>
+          <h3>Transfer to the other region</h3>
+          <p>Predict labels for target-region nuclei from the held-out donors. Repeat with the regions swapped.</p>
+        </li>
+        <li class="flow-step">
+          <span class="flow-index" aria-hidden="true">4</span>
+          <h3>Report support and errors</h3>
+          <p>Aggregate scores sit next to per-class support, confusion, and donor-level spread.</p>
+        </li>
+      </ol>
+      <div class="region-map" role="img" aria-label="Schematic of two brain regions. Source-region training uses donors outside the held-out fold. Target-region testing uses nuclei from the held-out donors.">
+        <div class="region-panel source">
+          <p class="region-label">Source region</p>
+          <p class="region-role">Train</p>
+          <ul class="donor-chips" aria-hidden="true">
+            <li class="chip in">Donor in train</li>
+            <li class="chip in">Donor in train</li>
+          </ul>
+        </div>
+        <div class="region-arrow" aria-hidden="true">
+          <span>label transfer</span>
+        </div>
+        <div class="region-panel target">
+          <p class="region-label">Target region</p>
+          <p class="region-role">Test</p>
+          <ul class="donor-chips" aria-hidden="true">
+            <li class="chip out">Held-out donor</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="wrap section" aria-labelledby="method-title">
+      <div class="section-head">
+        <h2 id="method-title">Data and method</h2>
+      </div>
+      <div class="prose">
+        <p>Data come from the 2026-06-22 SEA-AD Multiregion release. The bounded AnnData contains 36,601 shared genes and 12,173 nuclei.</p><p>For each transfer direction, both baselines normalize each nucleus to 10,000 counts and apply log1p. The source training cells determine gene variance, scaling, and the PCA projection. Nearest centroid assigns the closest class mean in that space. Logistic regression fits a regularized linear multiclass model on the same components.</p><p>Local MapMyCells assigns Whole Human Brain clusters using a frozen reference. In each fold, source training labels translate those assignments to SEA-AD subclasses. When a cluster has too few training examples, the lookup backs off to its parent and then to the most common training subclass. The public reference and evaluation donor rosters have no IDs in common.</p><p>Balanced accuracy averages recall across subclasses with target support. Donor-level macro F1 averages over subclasses observed for that donor. The reported class support counts held-out nuclei.</p><p>The aggregate metrics retain full confusion counts, fold audits, and the donor IDs behind the numbered rows on this page.</p>
+      </div>
+    </section>
+
+    <section id="limitations" class="wrap section" aria-labelledby="limitations-title">
+      <div class="section-head">
+        <h2 id="limitations-title">Limitations</h2>
+      </div>
+      <div class="prose">
+        <p>The atlas assigned its subclass labels across the wider cohort. Agreement measures how well these methods recover those labels under donor holdout within SEA-AD. Swapping regions changes the mix of nuclei available for training and the mix being scored, so the score gap cannot isolate an effect of brain region. Performance on other regions, protocols, and independently annotated cohorts remains open.</p><p>The SEA-AD MapMyCells references include data from this cohort and were excluded. The Whole Human Brain reference uses different evaluation donors, but its source study shares neurotypical tissue with the atlas lineage that informed the SEA-AD labels. It also uses a different taxonomy. Its comparison includes errors from both reference mapping and subclass translation. The scores compare these specific pipelines on SEA-AD labels. Overall mapper quality would require additional references and tasks.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="sources" class="site-footer">
+    <div class="wrap">
+      <h2>Sources and reuse</h2>
+      <ul class="source-list">
+        <li><a href="metrics.json" download>Aggregate results and fold audit (JSON)</a></li><li><a href="provenance.json" download>Dataset provenance (JSON)</a></li><li><a href="https://doi.org/10.64898/2026.07.01.734821">SEA-AD 2026 study preprint</a></li>
+<li><a href="https://github.com/AllenInstitute/SEA-AD_Multiregion_2026">Allen companion repository for the 2026 release</a></li>
+<li><a href="https://sea-ad-single-cell-profiling.s3.amazonaws.com/MTG/RNAseq/Changelog.html">Allen release notes</a></li>
+<li><a href="https://alleninstitute.github.io/abc_atlas_access/descriptions/SEA-AD-Multiregion-10X.html">SEA-AD dataset and CC BY-NC 4.0 notice</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/37824663/">Siletti et al., Whole Human Brain</a></li>
+<li><a href="https://github.com/AllenInstitute/cell_type_mapper/blob/main/docs/input_data_files/running_online_taxonomies_locally.md">Allen MapMyCells reference documentation</a></li>
+<li><a href="https://alleninstitute.org/legal/terms-of-use">Allen terms of use</a></li>
+<li><a href="https://alleninstitute.org/legal/citation-policy/">Allen citation policy</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

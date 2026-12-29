@@ -1,0 +1,26 @@
+[project]
+name = "single-cell-brain-genomics"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anndata==0.12.6",
+    "h5py==3.15.1",
+    "matplotlib==3.10.7",
+    "numpy==2.3.5",
+    "pandas==2.3.3",
+    "scanpy==1.11.5",
+    "scikit-learn==1.7.2",
+    "scipy==1.16.3",
+]
+
+[project.optional-dependencies]
+mapmycells = ["cell-type-mapper", "setuptools==84.2.1"]
+
+[dependency-groups]
+dev = ["pytest==8.4.2"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+cell-type-mapper = { git = "https://github.com/AllenInstitute/cell_type_mapper", rev = "5c4998810ea64b98f0bb45834508e8d8a53e0ab2" }

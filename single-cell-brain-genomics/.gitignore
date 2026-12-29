@@ -1,0 +1,13 @@
+/data/
+/results/
+/scratch/
+/.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+*.log
+*.log.*
+.env
+.env.*
+.DS_Store

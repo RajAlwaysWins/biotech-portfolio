@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="An auditable OMOP cohort on synthetic records: first recorded type 2 diabetes, observation-period eligibility, and recorded follow-up at 30, 90, and 180 days.">
+<title>Recorded follow-up after type 2 diabetes</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead">
+  <nav class="toc" aria-label="On this page">
+    <a href="#result">Result</a>
+    <a href="#methods">Methods</a>
+    <a href="#attrition">Attrition</a>
+    <a href="#sensitivity">Sensitivity</a>
+    <a href="#findings">Findings</a>
+    <a href="#caveats">Caveats</a>
+    <a href="#artifacts">Artifacts</a>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" id="result" aria-labelledby="page-title">
+    <h1 id="page-title">Recorded follow-up after type 2 diabetes</h1>
+    <div class="primary-result">
+      <p class="result-count">4 of 7</p>
+      <p class="dek">eligible people had at least one recorded visit on days 1–90 after their first recorded type 2 diabetes diagnosis (57.1%).</p>
+      <p class="source-summary">109 synthetic New Jersey records from OHDSI Tutorial-ETL · OMOP 5.4</p>
+    </div>
+  </section>
+
+  <section id="methods" aria-labelledby="methods-title">
+    <div class="section-head">
+      <h2 id="methods-title">Cohort definition</h2>
+    </div>
+    <ul class="method-list" role="list">
+      <li>
+        <h3>Index date</h3>
+        <p>Each person is indexed once, on the earliest recorded start date of a standard type 2 diabetes condition. Qualifying concepts are OMOP concept 201826 and any descendants in the source vocabulary. When two records share that earliest date, the smaller condition occurrence identifier is kept.</p>
+      </li>
+      <li>
+        <h3>Observation coverage</h3>
+        <p>A person is eligible for a window only when a single OMOP observation period covers the 365 days before the index date and the full post-index period through the end of that window. Eligibility always uses the first qualifying diagnosis date.</p>
+      </li>
+      <li>
+        <h3>Follow-up windows</h3>
+        <p>The outcome counts any recorded visit on days 1–90, inclusive. Day 0, the index date, is excluded. The 30- and 180-day analyses follow the same rule through their respective endpoints. Each visit identifier counts once per person.</p>
+      </li>
+      <li>
+        <h3>Two cohort bases</h3>
+        <p>The sensitivity table uses two labels. <strong>Window eligible</strong> selects the denominator independently for each window. <strong>Common 180-day cohort</strong> keeps the people eligible for 180 days and reports all three windows on that same set.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="attrition" aria-labelledby="attrition-title">
+    <div class="section-head">
+      <h2 id="attrition-title">90-day cohort flow</h2>
+    </div>
+
+    <div class="attrition-layout">
+      <figure class="flow-figure">
+        <img src="assets/cohort-flow.svg" width="320" height="344" alt="Flow diagram of cohort attrition from source persons through first recorded type 2 diabetes, 365-day baseline coverage, 90-day eligibility, and recorded follow-up.">
+        <figcaption>People remaining at each stage of the 90-day analysis.</figcaption>
+      </figure>
+      <div class="table-panel">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Attrition table">
+          <table>
+            <caption>Population remaining at each attrition stage</caption>
+            <thead>
+              <tr>
+                <th scope="col">Stage</th>
+                <th scope="col">Population</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">People in source</th><td>109</td></tr>
+              <tr><th scope="row">First recorded type 2 diabetes</th><td>8</td></tr>
+              <tr><th scope="row">365 days of baseline coverage</th><td>8</td></tr>
+              <tr><th scope="row">Full 90-day observation</th><td>7</td></tr>
+              <tr><th scope="row">At least one visit by day 90</th><td>4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-source">Download: <a href="results/attrition.csv">results/attrition.csv</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sensitivity" aria-labelledby="sensitivity-title">
+    <div class="section-head">
+      <h2 id="sensitivity-title">Sensitivity to the follow-up window</h2>
+    </div>
+    <p class="section-lead">Followed counts eligible people with at least one visit. Encounters are distinct visits counted per person. The rate is the share of eligible people with a visit.</p>
+    <figure class="flow-figure sensitivity-figure">
+      <img src="assets/window-sensitivity.svg" width="320" height="220" alt="People with at least one recorded visit at each window in the common 180-day cohort. The table gives the counts.">
+      <figcaption>People with a recorded visit in the common 180-day cohort.</figcaption>
+    </figure>
+    <p class="scroll-hint">On a narrow screen, scroll the table sideways to see every column.</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Sensitivity table">
+      <table class="sensitivity-table">
+        <caption>Recorded follow-up by cohort basis and window</caption>
+        <thead>
+          <tr>
+            <th scope="col">Window and cohort</th>
+            <th scope="col">Eligible</th>
+            <th scope="col">Followed</th>
+            <th scope="col">Encounters</th>
+            <th scope="col">Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">30 days · Window eligible</th><td>7</td><td>3</td><td>9</td><td>42.9%</td></tr>
+          <tr><th scope="row">90 days · Window eligible</th><td>7</td><td>4</td><td>17</td><td>57.1%</td></tr>
+          <tr><th scope="row">180 days · Window eligible</th><td>7</td><td>4</td><td>21</td><td>57.1%</td></tr>
+          <tr><th scope="row">30 days · Common 180-day cohort</th><td>7</td><td>3</td><td>9</td><td>42.9%</td></tr>
+          <tr><th scope="row">90 days · Common 180-day cohort</th><td>7</td><td>4</td><td>17</td><td>57.1%</td></tr>
+          <tr><th scope="row">180 days · Common 180-day cohort</th><td>7</td><td>4</td><td>21</td><td>57.1%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-source">Download: <a href="results/sensitivity.csv">results/sensitivity.csv</a></p>
+  </section>
+
+  <section id="findings" aria-labelledby="findings-title">
+    <div class="section-head">
+      <h2 id="findings-title">Findings</h2>
+    </div>
+    <div class="findings"><p>The same people qualified at every window, so the two cohort definitions agree.</p><p>In the common cohort, 3 people had a visit by day 30. From days 31–90, 1 additional person had a first follow-up visit. From days 91–180, no additional people did.</p><p>There were 9 distinct encounters by day 30. Later windows added 8 encounters by day 90 and 4 encounters by day 180.</p></div>
+  </section>
+
+  <section id="caveats" aria-labelledby="caveats-title">
+    <div class="section-head">
+      <h2 id="caveats-title">Limitations</h2>
+    </div>
+    <ul class="caveat-list">
+      <li>The synthetic records illustrate how the pipeline applies the cohort rules. They represent simulated care. With a small denominator, one person can shift the rate substantially.</li>
+      <li>The tutorial vocabulary contributes no descendants beyond the anchor. The concept rule can miss people with diagnoses coded only outside this hierarchy, including some diabetes complication codes.</li>
+      <li>Covered days in an OMOP observation period are a proxy for sufficient observation. They do not prove that every encounter was available to record.</li>
+      <li>The first record may occur after disease onset. The endpoint includes visits for any reason and starts the next day.</li>
+    </ul>
+  </section>
+
+  <section id="artifacts" aria-labelledby="artifacts-title">
+    <div class="section-head">
+      <h2 id="artifacts-title">Sources and artifacts</h2>
+    </div>
+    <div class="source-links">
+          <ul>
+            <li><a href="https://github.com/OHDSI/Tutorial-ETL/tree/360e8d492a54226ce34d86e3df33d5e3f6ba09b0/data">Pinned OHDSI tutorial data</a></li>
+            <li><a href="https://ohdsi.github.io/CommonDataModel/cdm54.html">OHDSI OMOP CDM 5.4 reference</a></li>
+            <li><a href="https://ohdsi.github.io/CommonDataModel/faq">OHDSI terminology and observation guidance</a></li>
+            <li><a href="https://duckdb.org/2026/03/09/announcing-duckdb-150">DuckDB 1.5.0 release</a></li>
+          </ul>
+        </div>
+    <ul class="artifact-list">
+      <li><a href="README.md">README.md</a> — methods, results, caveats, provenance, and rerun commands</li>
+      <li><a href="sql/cohort.sql">sql/cohort.sql</a> — cohort, attrition, and sensitivity SQL</li>
+      <li><a href="results/attrition.csv">results/attrition.csv</a> — stage and population counts</li>
+      <li><a href="results/sensitivity.csv">results/sensitivity.csv</a> — window, denominator, follow-up, and encounters</li>
+      <li><a href="assets/cohort-flow.svg">assets/cohort-flow.svg</a> — cohort flow diagram</li>
+      <li><a href="assets/window-sensitivity.svg">assets/window-sensitivity.svg</a> — follow-up in the fixed cohort</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

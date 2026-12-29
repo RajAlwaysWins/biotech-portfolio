@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{META_DESCRIPTION}}">
+  <title>{{PAGE_TITLE}}</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <!--
+    Placeholder contract (Python str.replace). Tokens use double braces.
+    Required: TITLE_SUBTEXT (hero HTML, one or more p),
+    METRIC_CARDS (article.metric-card with p.metric-label, p.metric-value,
+    optional p.metric-note), RESULTS_ROWS (tr for results tbody),
+    FIGURES (figure with local img under figures/), CLASS_ROWS (tr),
+    ERRORS, METHOD_TEXT, LIMITATIONS (HTML blocks), SOURCE_LINKS (li items).
+    Additional: PAGE_TITLE and META_DESCRIPTION (plain text),
+    DONOR_ROWS (tr for donor tbody). Escape values before insertion.
+    Replace every token. No JavaScript.
+  -->
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <p class="kicker">Allen human brain snRNA-seq</p>
+      <nav aria-label="Page sections">
+        <ul class="nav-list">
+          <li><a href="#protocol">Protocol</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#classes">Classes</a></li>
+          <li><a href="#donors">Donors</a></li>
+          <li><a href="#method">Method</a></li>
+          <li><a href="#sources">Sources</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="kicker">Cross-region cell-label transfer</p>
+        <h1 id="page-title">{{PAGE_TITLE}}</h1>
+        <div class="lead">{{TITLE_SUBTEXT}}</div>
+      </div>
+      <aside class="hero-aside" aria-label="Evaluation constraints">
+        <p class="aside-kicker">Holdout rule</p>
+        <p>Whole donors stay together. A donor used to train on the source region is never scored on the target region in the same fold.</p>
+        <hr>
+        <p class="aside-kicker">Directions</p>
+        <p>Labels move both ways between the two sampled regions, using the same donor folds.</p>
+      </aside>
+    </section>
+
+    <section id="metrics" class="wrap section" aria-labelledby="metrics-title">
+      <div class="section-head">
+        <h2 id="metrics-title">Study snapshot</h2>
+      </div>
+      <div class="metric-grid">
+        {{METRIC_CARDS}}
+      </div>
+    </section>
+
+    <section id="results" class="wrap section" aria-labelledby="results-title">
+      <div class="section-head">
+        <h2 id="results-title">Transfer scores by direction and method</h2>
+        <p class="section-note">Accuracy is the percentage of nuclei classified correctly. Macro F1 gives each observed subclass equal weight by averaging its F1 score, which combines precision and recall.</p>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="results-caption">
+        <table id="results-table">
+          <caption id="results-caption">Aggregate label-transfer metrics with whole donors held out</caption>
+          <thead>
+            <tr>
+              <th scope="col">Method and direction</th>
+              <th scope="col">Nuclei</th>
+              <th scope="col">Accuracy</th>
+              <th scope="col">Macro F1</th>
+              <th scope="col">Balanced accuracy</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{RESULTS_ROWS}}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="figures" class="wrap section" aria-labelledby="figures-title">
+      <div class="section-head">
+        <h2 id="figures-title">Variation across donors and subclasses</h2>
+      </div>
+      <div class="figure-grid">
+        {{FIGURES}}
+      </div>
+    </section>
+
+    <section id="classes" class="wrap section" aria-labelledby="classes-title">
+      <div class="section-head">
+        <h2 id="classes-title">Per-class support and recall</h2>
+        <p class="section-note">Rare labels can move the macro scores even when overall accuracy looks stable.</p>
+      </div>
+      <details class="table-details">
+        <summary>Expand class-level results</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="class-caption">
+          <table id="class-table">
+            <caption id="class-caption">Class support, recall, and precision on held-out target nuclei</caption>
+            <thead>
+              <tr>
+                <th scope="col">Subclass, method and direction</th>
+                <th scope="col">Support</th>
+                <th scope="col">Recall</th>
+                <th scope="col">Precision</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{CLASS_ROWS}}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="errors" class="wrap section" aria-labelledby="errors-title">
+      <div class="section-head">
+        <h2 id="errors-title">Where labels were confused</h2>
+      </div>
+      <div class="prose">
+        {{ERRORS}}
+      </div>
+    </section>
+
+    <section id="donors" class="wrap section" aria-labelledby="donors-title">
+      <div class="section-head">
+        <h2 id="donors-title">Donor-level variability</h2>
+        <p class="section-note">A pooled score can hide donors whose nuclei transfer poorly.</p>
+      </div>
+      <details class="table-details">
+        <summary>Expand donor-level results</summary>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="donor-caption">
+          <table id="donor-table">
+            <caption id="donor-caption">Held-out donor accuracy and macro metrics on target-region nuclei</caption>
+            <thead>
+              <tr>
+                <th scope="col">Donor, method and direction</th>
+                <th scope="col">Fold</th>
+                <th scope="col">Nuclei</th>
+                <th scope="col">Accuracy</th>
+                <th scope="col">Macro F1</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{DONOR_ROWS}}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="protocol" class="wrap section" aria-labelledby="protocol-title">
+      <div class="section-head">
+        <h2 id="protocol-title">How a held-out donor is scored</h2>
+      </div>
+      <ol class="protocol-flow">
+        <li class="flow-step">
+          <span class="flow-index" aria-hidden="true">1</span>
+          <h3>Assign donor folds</h3>
+          <p>Each donor ID is placed in one fold for the whole study, across both regions.</p>
+        </li>
+        <li class="flow-step">
+          <span class="flow-index" aria-hidden="true">2</span>
+          <h3>Train on source nuclei</h3>
+          <p>Fit only on source-region cells whose donors sit outside the held-out fold. Feature selection stays inside that training set.</p>
+        </li>
+        <li class="flow-step">
+          <span class="flow-index" aria-hidden="true">3</span>
+          <h3>Transfer to the other region</h3>
+          <p>Predict labels for target-region nuclei from the held-out donors. Repeat with the regions swapped.</p>
+        </li>
+        <li class="flow-step">
+          <span class="flow-index" aria-hidden="true">4</span>
+          <h3>Report support and errors</h3>
+          <p>Aggregate scores sit next to per-class support, confusion, and donor-level spread.</p>
+        </li>
+      </ol>
+      <div class="region-map" role="img" aria-label="Schematic of two brain regions. Source-region training uses donors outside the held-out fold. Target-region testing uses nuclei from the held-out donors.">
+        <div class="region-panel source">
+          <p class="region-label">Source region</p>
+          <p class="region-role">Train</p>
+          <ul class="donor-chips" aria-hidden="true">
+            <li class="chip in">Donor in train</li>
+            <li class="chip in">Donor in train</li>
+          </ul>
+        </div>
+        <div class="region-arrow" aria-hidden="true">
+          <span>label transfer</span>
+        </div>
+        <div class="region-panel target">
+          <p class="region-label">Target region</p>
+          <p class="region-role">Test</p>
+          <ul class="donor-chips" aria-hidden="true">
+            <li class="chip out">Held-out donor</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="method" class="wrap section" aria-labelledby="method-title">
+      <div class="section-head">
+        <h2 id="method-title">Data and method</h2>
+      </div>
+      <div class="prose">
+        {{METHOD_TEXT}}
+      </div>
+    </section>
+
+    <section id="limitations" class="wrap section" aria-labelledby="limitations-title">
+      <div class="section-head">
+        <h2 id="limitations-title">Limitations</h2>
+      </div>
+      <div class="prose">
+        {{LIMITATIONS}}
+      </div>
+    </section>
+  </main>
+
+  <footer id="sources" class="site-footer">
+    <div class="wrap">
+      <h2>Sources and reuse</h2>
+      <ul class="source-list">
+        {{SOURCE_LINKS}}
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
