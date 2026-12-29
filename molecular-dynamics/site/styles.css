@@ -250,3 +250,10 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+pre {
+  overflow-x: auto;
+  padding: 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+}

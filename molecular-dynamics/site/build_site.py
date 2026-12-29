@@ -123,7 +123,6 @@ def render(results):
         finding=escape(copy["finding"]),
         alignment_finding=escape(alignment_finding(results["sensitivity"], dyes)),
         mdanalysis_version=escape(mdanalysis_pin.split("==", 1)[1]),
-        intro="\n".join(f"<p>{escape(item)}</p>" for item in copy["intro"]),
         contrast_rows=contrast,
         default_description=escape(metrics[primary]["description"]),
         default_summary=summaries[primary],

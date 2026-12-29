@@ -141,9 +141,11 @@ def render(data, provenance, template):
     has_mapper = "mapmycells_whb" in models
     methods = (
         "<p>For each transfer direction, both baselines normalize each nucleus to 10,000 counts and apply "
-        "log1p. The source training cells determine gene variance, scaling, and the PCA projection. "
-        "Nearest centroid assigns the closest class mean in that space. Logistic regression fits a "
-        "regularized linear multiclass model on the same components.</p>"
+        "log1p. For each held-out fold, the source training cells determine the 2,000 highest-variance "
+        "genes and the scaling and principal components used to compress those measurements. The test "
+        "nuclei go through that same fitted transformation. Nearest centroid assigns the label with "
+        "the closest class mean in that space. Multinomial logistic regression learns how the same "
+        "components distinguish the classes.</p>"
     )
     if has_mapper:
         methods += (
@@ -207,7 +209,7 @@ def render(data, provenance, template):
         error_example = (
             f"<p>In the held-out {escape(target)} sample, the atlas labeled {support:,} nuclei "
             f"as {escape(true)}. Logistic regression assigned {count:,} of them to "
-            f"{escape(predicted)}.</p>"
+            f"{escape(predicted)}. That is an example of a subclass-level error hidden by the overall score.</p>"
         )
 
     figures = (
@@ -259,14 +261,17 @@ def render(data, provenance, template):
     tokens = {
         "PAGE_TITLE": "Cell labels across the human cortex",
         "META_DESCRIPTION": "A donor-disjoint benchmark of human brain cell-label transfer across two SEA-AD regions.",
-        "TITLE_SUBTEXT": f"<p>I tested whether RNA from the {escape(region_a)} and the {escape(region_b)} "
-                         "could teach a model to identify cell subclasses in the other region. "
-                         "Every scored nucleus came from a donor held out of that fit.</p>"
+        "TITLE_SUBTEXT": "<p>Brain cells have distinctive patterns of gene activity. Measuring RNA inside individual "
+                         "cell nuclei gives us a count of how much RNA was detected for each gene. A brain "
+                         "atlas uses patterns in those counts to give similar cells labels.</p>"
+                         f"<p>I asked whether a model trained on atlas labels from the {escape(region_a)} "
+                         f"could recover labels in the {escape(region_b)}, and vice versa. "
+                         "Each time I scored a donor, the model had learned from other people only.</p>"
                          f"<p>Logistic regression matched published atlas labels with "
-                         f"<strong>{score_summary}</strong> in macro F1.</p>"
+                         f"<strong>{score_summary}</strong> on macro F1, which gives each tested subclass equal weight.</p>"
                          f"<p>I selected {cohort['n_donors']} donors{severity} using the smallest paired files. "
                          f"I used the published labels to keep up to {cap} nuclei per subclass in each "
-                         "donor and region. These scores describe that label-conditioned sample.</p>",
+                         "donor and region. The cap changes how common each subclass is in the test sample, so the scores describe this deliberately selected set.</p>",
         "METRIC_CARDS": cards,
         "RESULTS_ROWS": "\n".join(results_rows),
         "FIGURES": figures,

@@ -184,10 +184,9 @@ h3 {
   margin: 0.35rem 0 0;
 }
 
-.hero-aside hr {
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 1rem 0;
+.hero-aside h2 {
+  margin: 0 0 0.55rem;
+  font-size: 1.3rem;
 }
 
 .section {

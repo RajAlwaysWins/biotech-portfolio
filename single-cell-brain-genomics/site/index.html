@@ -39,16 +39,12 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="kicker">Cross-region cell-label transfer</p>
         <h1 id="page-title">Cell labels across the human cortex</h1>
-        <div class="lead"><p>I tested whether RNA from the dorsolateral prefrontal cortex (DLPFC) and the middle temporal gyrus (MTG) could teach a model to identify cell subclasses in the other region. Every scored nucleus came from a donor held out of that fit.</p><p>Logistic regression matched published atlas labels with <strong>98.7% for DLPFC → MTG and 96.2% for MTG → DLPFC</strong> in macro F1.</p><p>I selected 8 donors, 6 flagged as severely affected by SEA-AD, using the smallest paired files. I used the published labels to keep up to 40 nuclei per subclass in each donor and region. These scores describe that label-conditioned sample.</p></div>
+        <div class="lead"><p>Brain cells have distinctive patterns of gene activity. Measuring RNA inside individual cell nuclei gives us a count of how much RNA was detected for each gene. A brain atlas uses patterns in those counts to give similar cells labels.</p><p>I asked whether a model trained on atlas labels from the dorsolateral prefrontal cortex (DLPFC) could recover labels in the middle temporal gyrus (MTG), and vice versa. Each time I scored a donor, the model had learned from other people only.</p><p>Logistic regression matched published atlas labels with <strong>98.7% for DLPFC → MTG and 96.2% for MTG → DLPFC</strong> on macro F1, which gives each tested subclass equal weight.</p><p>I selected 8 donors, 6 flagged as severely affected by SEA-AD, using the smallest paired files. I used the published labels to keep up to 40 nuclei per subclass in each donor and region. The cap changes how common each subclass is in the test sample, so the scores describe this deliberately selected set.</p></div>
       </div>
-      <aside class="hero-aside" aria-label="Evaluation constraints">
-        <p class="aside-kicker">Holdout rule</p>
-        <p>Whole donors stay together. A donor used to train on the source region is never scored on the target region in the same fold.</p>
-        <hr>
-        <p class="aside-kicker">Directions</p>
-        <p>Labels move both ways between the two sampled regions, using the same donor folds.</p>
+      <aside class="hero-aside" aria-labelledby="donor-holdout">
+        <h2 id="donor-holdout">Why hold out a whole donor?</h2>
+        <p>Nuclei from the same person can share patterns that have little to do with cell type. If some of that person’s nuclei appear during training, the test tells us less about how the model will work on a new person.</p>
       </aside>
     </section>
 
@@ -273,7 +269,7 @@
         <h2 id="errors-title">Where labels were confused</h2>
       </div>
       <div class="prose">
-        <p>In the held-out DLPFC sample, the atlas labeled 320 nuclei as L4 IT. Logistic regression assigned 61 of them to L5 IT.</p><p>The three largest off-diagonal counts for each comparison are shown as published → predicted.</p><ul><li><strong>DLPFC → MTG · Nearest centroid</strong><br>L5 IT → L4 IT (54), L4 IT → L5 IT (17), Lamp5 → Sncg (12)</li>
+        <p>In the held-out DLPFC sample, the atlas labeled 320 nuclei as L4 IT. Logistic regression assigned 61 of them to L5 IT. That is an example of a subclass-level error hidden by the overall score.</p><p>The three largest off-diagonal counts for each comparison are shown as published → predicted.</p><ul><li><strong>DLPFC → MTG · Nearest centroid</strong><br>L5 IT → L4 IT (54), L4 IT → L5 IT (17), Lamp5 → Sncg (12)</li>
 <li><strong>DLPFC → MTG · Logistic regression</strong><br>L5 IT → L4 IT (23), L2/3 IT → L4 IT (8), L4 IT → L5 IT (7)</li>
 <li><strong>DLPFC → MTG · MapMyCells + label crosswalk</strong><br>L6 IT Car3 → L6 IT (72), L6 IT Car3 → L5 IT (43), L6 CT → L6b (41)</li>
 <li><strong>MTG → DLPFC · Nearest centroid</strong><br>L4 IT → L5 IT (59), L5 IT → L4 IT (41), L2/3 IT → L5 ET (23)</li>
@@ -409,7 +405,21 @@
         <h2 id="method-title">Data and method</h2>
       </div>
       <div class="prose">
-        <p>Data come from the 2026-06-22 SEA-AD Multiregion release. The bounded AnnData contains 36,601 shared genes and 12,173 nuclei.</p><p>For each transfer direction, both baselines normalize each nucleus to 10,000 counts and apply log1p. The source training cells determine gene variance, scaling, and the PCA projection. Nearest centroid assigns the closest class mean in that space. Logistic regression fits a regularized linear multiclass model on the same components.</p><p>Local MapMyCells assigns Whole Human Brain clusters using a frozen reference. In each fold, source training labels translate those assignments to SEA-AD subclasses. When a cluster has too few training examples, the lookup backs off to its parent and then to the most common training subclass. The public reference and evaluation donor rosters have no IDs in common.</p><p>Balanced accuracy averages recall across subclasses with target support. Donor-level macro F1 averages over subclasses observed for that donor. The reported class support counts held-out nuclei.</p><p>The aggregate metrics retain full confusion counts, fold audits, and the donor IDs behind the numbered rows on this page.</p>
+        <p>Data come from the 2026-06-22 SEA-AD Multiregion release. The bounded AnnData contains 36,601 shared genes and 12,173 nuclei.</p><p>For each transfer direction, both baselines normalize each nucleus to 10,000 counts and apply log1p. For each held-out fold, the source training cells determine the 2,000 highest-variance genes and the scaling and principal components used to compress those measurements. The test nuclei go through that same fitted transformation. Nearest centroid assigns the label with the closest class mean in that space. Multinomial logistic regression learns how the same components distinguish the classes.</p><p>Local MapMyCells assigns Whole Human Brain clusters using a frozen reference. In each fold, source training labels translate those assignments to SEA-AD subclasses. When a cluster has too few training examples, the lookup backs off to its parent and then to the most common training subclass. The public reference and evaluation donor rosters have no IDs in common.</p><p>Balanced accuracy averages recall across subclasses with target support. Donor-level macro F1 averages over subclasses observed for that donor. The reported class support counts held-out nuclei.</p><p>The aggregate metrics retain full confusion counts, fold audits, and the donor IDs behind the numbered rows on this page.</p>
+      </div>
+    </section>
+
+    <section id="reproduce" class="wrap section" aria-labelledby="reproduce-title">
+      <div class="section-head">
+        <h2 id="reproduce-title">Follow the data through the code</h2>
+      </div>
+      <div class="prose">
+        <p>Start with the <a href="../README.md#reproduce">locked commands and disk requirements</a>. The complete run works on CPU and needs about 10 GB of free disk space.</p>
+        <ol>
+          <li>Run <a href="../prepare_data.py">the preparation script</a> with the <a href="provenance.json">published manifest</a>. It checks the versions and hashes of the 16 donor-region files and writes their sampled raw counts to <code>data/bounded.h5ad</code>.</li>
+          <li>Run <a href="../mapmycells_predict.py">the local mapper</a> to create Whole Human Brain assignments. Then run <a href="../benchmark.py">the benchmark</a> to fit the expression models and translate mapper labels using only training donors in each fold.</li>
+          <li>Run <a href="../build_site.py">the report builder</a> to regenerate this page and the figures. Inspect <a href="metrics.json">the metrics JSON</a> for fold assignments, donor scores, and counts of which labels were predicted.</li>
+        </ol>
       </div>
     </section>
 

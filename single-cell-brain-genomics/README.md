@@ -1,5 +1,7 @@
 # Cell-label transfer across the human cortex
 
+A brain cell atlas groups cells by the genes they express. RNA counts from a nucleus give a partial picture of that activity. Here the question is whether a model can learn those group labels in one part of the cortex and recover them in another. Holding out every nucleus from a test donor avoids giving the model training examples from that person.
+
 I tested whether a cell subclass learned from gene expression in one region of the human cortex can be recovered in another region for donors the model has never seen. I used the Seattle Alzheimer’s Disease Brain Cell Atlas (SEA-AD) to compare middle temporal gyrus (MTG) with dorsolateral prefrontal cortex (DLPFC, called DFC in the source files). I trained and tested in both directions on real postmortem single-nucleus RNA-seq data.
 
 [Static project page](site/index.html) · [Aggregate metrics and fold audit](site/metrics.json) · [Input provenance](site/provenance.json)

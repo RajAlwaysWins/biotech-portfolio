@@ -1,5 +1,7 @@
 # Measuring two shapes of the human A2A receptor
 
+The A₂A receptor is a protein that relays signals across the cell membrane. I wanted to see how much the opening on the inside of the cell differed between two simulated shapes of that receptor. I measured the distance between two backbone atoms, one on either side of the opening, in each saved snapshot.
+
 The opening between helices 3 and 6 was wider in the active-like models for both dye arrangements, with no overlap between the two states’ run means. The starting models already differed by almost as much as the restrained runs did. Changing how the receptor was aligned shifted the apparent TM6 displacement by about 3 Å, much more than changing the analysis window.
 
 [Project page](site/index.html) · [Per-run data](site/replicate_metrics.csv) · [Source and access notes](PROVENANCE.md)

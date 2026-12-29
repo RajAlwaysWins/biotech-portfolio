@@ -39,16 +39,12 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="page-title">
       <div class="hero-copy">
-        <p class="kicker">Cross-region cell-label transfer</p>
         <h1 id="page-title">{{PAGE_TITLE}}</h1>
         <div class="lead">{{TITLE_SUBTEXT}}</div>
       </div>
-      <aside class="hero-aside" aria-label="Evaluation constraints">
-        <p class="aside-kicker">Holdout rule</p>
-        <p>Whole donors stay together. A donor used to train on the source region is never scored on the target region in the same fold.</p>
-        <hr>
-        <p class="aside-kicker">Directions</p>
-        <p>Labels move both ways between the two sampled regions, using the same donor folds.</p>
+      <aside class="hero-aside" aria-labelledby="donor-holdout">
+        <h2 id="donor-holdout">Why hold out a whole donor?</h2>
+        <p>Nuclei from the same person can share patterns that have little to do with cell type. If some of that person’s nuclei appear during training, the test tells us less about how the model will work on a new person.</p>
       </aside>
     </section>
 
@@ -210,6 +206,20 @@
       </div>
       <div class="prose">
         {{METHOD_TEXT}}
+      </div>
+    </section>
+
+    <section id="reproduce" class="wrap section" aria-labelledby="reproduce-title">
+      <div class="section-head">
+        <h2 id="reproduce-title">Follow the data through the code</h2>
+      </div>
+      <div class="prose">
+        <p>Start with the <a href="../README.md#reproduce">locked commands and disk requirements</a>. The complete run works on CPU and needs about 10 GB of free disk space.</p>
+        <ol>
+          <li>Run <a href="../prepare_data.py">the preparation script</a> with the <a href="provenance.json">published manifest</a>. It checks the versions and hashes of the 16 donor-region files and writes their sampled raw counts to <code>data/bounded.h5ad</code>.</li>
+          <li>Run <a href="../mapmycells_predict.py">the local mapper</a> to create Whole Human Brain assignments. Then run <a href="../benchmark.py">the benchmark</a> to fit the expression models and translate mapper labels using only training donors in each fold.</li>
+          <li>Run <a href="../build_site.py">the report builder</a> to regenerate this page and the figures. Inspect <a href="metrics.json">the metrics JSON</a> for fold assignments, donor scores, and counts of which labels were predicted.</li>
+        </ol>
       </div>
     </section>
 
