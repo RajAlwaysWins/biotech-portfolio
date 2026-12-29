@@ -2,6 +2,8 @@
 
 This project asks how many people in a small synthetic OMOP dataset had a recorded encounter within 90 days after their first recorded type 2 diabetes diagnosis. The index uses a single standard type 2 diabetes concept as its anchor to make the example easy to audit. I used all 109 people in OHDSI's small Tutorial-ETL export. That kept the denominator reproducible and was sufficient to show observation-related attrition, people with and without recorded visits, and differences across follow-up windows.
 
+A synthetic medical record is a computer-generated history of diagnoses and visits for a simulated patient. OMOP (Observational Medical Outcomes Partnership) is a common data model that organizes health records into standard tables and concepts so analyses can be shared and audited. Observation periods mark time when events are expected to be available in the dataset, though they cannot guarantee complete capture.
+
 Open [the static report](index.html) in a browser. The [SQL](sql/cohort.sql), [flow diagram](assets/cohort-flow.svg), and aggregate [attrition](results/attrition.csv) and [window sensitivity](results/sensitivity.csv) CSVs are available alongside the report.
 
 ## Cohort and outcome

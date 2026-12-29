@@ -18,6 +18,7 @@
     <a href="#sensitivity">Sensitivity</a>
     <a href="#findings">Findings</a>
     <a href="#caveats">Caveats</a>
+    <a href="#reproduce">Reproduce</a>
     <a href="#artifacts">Artifacts</a>
   </nav>
 </header>
@@ -28,12 +29,14 @@
       <p class="result-count">$primary_result</p>
       <p class="dek">$primary_context</p>
       <p class="source-summary">$source_summary</p>
+      <p>A synthetic medical record is a computer-generated history of diagnoses and visits for a simulated patient. Here, the records are organized in OMOP, a common data model that gives health data standard tables and concepts so an analysis can be repeated and inspected.</p>
+      <p>The denominator includes everyone whose records cover the full 90-day window. People without a qualifying visit still count toward that total. A missing visit tells us only what appears in the dataset.</p>
     </div>
   </section>
 
   <section id="methods" aria-labelledby="methods-title">
     <div class="section-head">
-      <h2 id="methods-title">Cohort definition</h2>
+      <h2 id="methods-title">Follow a record through the timeline</h2>
     </div>
     <ul class="method-list" role="list">
       <li>
@@ -42,11 +45,11 @@
       </li>
       <li>
         <h3>Observation coverage</h3>
-        <p>A person is eligible for a window only when a single OMOP observation period covers the 365 days before the index date and the full post-index period through the end of that window. Eligibility always uses the first qualifying diagnosis date.</p>
+        <p>An observation period marks time in which events are expected to be available in the dataset. A single period must cover the 365 days before the index date and the whole follow-up window, including both endpoints. This applies the same minimum observation requirement to each eligible person. Coverage tells us when events could appear in the dataset. Eligibility always uses the first qualifying diagnosis date.</p>
       </li>
       <li>
         <h3>Follow-up windows</h3>
-        <p>The outcome counts any recorded visit on days 1–90, inclusive. Day 0, the index date, is excluded. The 30- and 180-day analyses follow the same rule through their respective endpoints. Each visit identifier counts once per person.</p>
+        <p>The outcome counts a visit for any reason or setting if its start date is on days 1–90, inclusive. Day 0 is the diagnosis date. I excluded it because dates alone cannot establish whether a same-day visit came before or after the diagnosis. Visits starting before the window do not qualify even if they overlap it. The 30- and 180-day analyses use the same rule. Each visit identifier counts once per person and window. Distinct identifiers on the same day can count separately.</p>
       </li>
       <li>
         <h3>Two cohort bases</h3>
@@ -130,8 +133,26 @@
       <li>The synthetic records illustrate how the pipeline applies the cohort rules. They represent simulated care. With a small denominator, one person can shift the rate substantially.</li>
       <li>The tutorial vocabulary contributes no descendants beyond the anchor. The concept rule can miss people with diagnoses coded only outside this hierarchy, including some diabetes complication codes.</li>
       <li>Covered days in an OMOP observation period are a proxy for sufficient observation. They do not prove that every encounter was available to record.</li>
-      <li>The first record may occur after disease onset. The endpoint includes visits for any reason and starts the next day.</li>
+      <li>The first record may occur after disease onset, and the baseline rule measures time covered by the record. Requiring future coverage selects people with longer observable records. The endpoint includes visits for any reason and starts the next day.</li>
     </ul>
+  </section>
+
+  <section id="reproduce" aria-labelledby="reproduce-title">
+    <div class="section-head"><h2 id="reproduce-title">Reproduce the audit</h2></div>
+    <ol>
+      <li>Start with the pinned OHDSI Tutorial-ETL New Jersey synthetic export (Synthea 3.3.0, OMOP 5.4). The runner downloads five tables and verifies their SHA-256 checksums before loading them into DuckDB.</li>
+      <li>Select condition concept 201826 and its descendants in <code>concept_ancestor</code>. The supplied ancestry extract has no non-self descendants for this anchor. Choose the earliest dated condition per person, breaking same-day ties by the smallest condition identifier. Use that first date to assess eligibility even if the person would qualify at a later date.</li>
+      <li>Require one observation period spanning index minus 365 days through index plus the chosen window, inclusive. Count distinct visit identifiers per person whose start dates fall on days 1 through 30, 90, or 180. Retain eligible people with zero visits.</li>
+      <li>Calculate each window with its own eligible group, then repeat all three on the fixed group eligible through day 180. The table above reports the actual people and encounter counts for each basis and window.</li>
+    </ol>
+    <p>With Python 3.12 and <a href="https://docs.astral.sh/uv/">uv</a>, run the following from the repository root. The first analysis run needs network access. Later runs reuse verified inputs. The builder regenerates this page and both figures from the aggregate CSVs.</p>
+    <pre style="white-space: pre-wrap; overflow-wrap: anywhere"><code>cd clinical-cohort-analytics
+uv venv --python 3.12
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python run.py
+.venv/bin/python build_page.py
+.venv/bin/python -m unittest discover -s tests -v</code></pre>
+    <p>The analysis writes <a href="results/attrition.csv">attrition.csv</a> and <a href="results/sensitivity.csv">sensitivity.csv</a>. The SQL also exposes person-level <code>index_cohort</code> and <code>cohort_followup</code> views for auditing. The published CSVs summarize the results across people. See the <a href="README.md">README</a> for input counts, provenance, and reuse terms.</p>
   </section>
 
   <section id="artifacts" aria-labelledby="artifacts-title">
