@@ -1,7 +1,0 @@
-cohort_basis,window_days,eligible_people,followed_people,encounter_count
-window_eligible,30,7,3,9
-window_eligible,90,7,4,17
-window_eligible,180,7,4,21
-common_180,30,7,3,9
-common_180,90,7,4,17
-common_180,180,7,4,21

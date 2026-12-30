@@ -1,0 +1,5 @@
+/clinical-cohort-analytics/data/
+__pycache__/
+.venv/
+.pytest_cache/
+*.log

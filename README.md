@@ -1,11 +1,9 @@
 # Biotech portfolio
 
-Three reproducible studies in computational biology and clinical data. Each project includes a browser-ready report, source code, figures, tests, and rerun instructions.
+Three independent studies by Raj Bhansali. Each repository includes the analysis code, results, and rerun instructions.
 
-| Project | Report | Methods and code |
+| Project | Report | Code and methods |
 | --- | --- | --- |
-| Molecular dynamics | [A₂A receptor dynamics](https://rajalwayswins.github.io/biotech-portfolio/molecular-dynamics/site/) | [Molecular dynamics README](molecular-dynamics/README.md) |
-| Single-cell brain genomics | [Cell labels across the human cortex](https://rajalwayswins.github.io/biotech-portfolio/single-cell-brain-genomics/site/) | [Single-cell genomics README](single-cell-brain-genomics/README.md) |
-| Clinical cohort analytics | [Recorded follow-up after type 2 diabetes](https://rajalwayswins.github.io/biotech-portfolio/clinical-cohort-analytics/) | [Clinical cohort README](clinical-cohort-analytics/README.md) |
-
-See each project’s README for data attribution and reuse terms.
+| Molecular dynamics | [Read the report](https://rajalwayswins.github.io/molecular-dynamics/site/) | [GitHub repository](https://github.com/RajAlwaysWins/molecular-dynamics) |
+| Single-cell brain genomics | [Read the report](https://rajalwayswins.github.io/single-cell-brain-genomics/site/) | [GitHub repository](https://github.com/RajAlwaysWins/single-cell-brain-genomics) |
+| Clinical cohort analytics | [Read the report](https://rajalwayswins.github.io/clinical-cohort-analytics/) | [GitHub repository](https://github.com/RajAlwaysWins/clinical-cohort-analytics) |
